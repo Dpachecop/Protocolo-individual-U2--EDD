@@ -1,71 +1,49 @@
-
-import java.util.ArrayList;
-import java.util.Collections;
-import java.util.List;
-import java.util.Optional;
+import java.util.*;
+import java.util.stream.Collectors;
 
 public class Inventario {
 
-    private List<Producto> productos;
+    // --- REFACTORIZACIÓN PRINCIPAL (CUMPLE PARTE B - Op #6 y #3) ---
+    // Se reemplaza List<Producto> por un Map<String, Producto>.
+    // La clave (String) es el nombre del producto.
+    // Se usa TreeMap para cumplir dos requisitos a la vez:
+    // 1. BÚSQUEDA INDEXADA (Op #6): Búsqueda por clave en O(log N).
+    // 2. ORDENACIÓN (Op #3): TreeMap mantiene el mapa ordenado por clave (nombre).
+    private Map<String, Producto> productos;
 
     public Inventario() {
-        this.productos = new ArrayList<>();
+        // Inicializamos como TreeMap para asegurar el orden y la eficiencia.
+        this.productos = new TreeMap<>();
     }
 
-    // --- MÉTODOS DE GESTIÓN DE PRODUCTOS (MODIFICADO) ---
+    // --- MÉTODOS DE GESTIÓN (Refactorizados con Map) ---
+
     public void agregarProducto(Producto producto) {
-        // Usamos la búsqueda binaria para verificar si el producto ya existe.
-        if (buscarProducto(producto.getNombre()).isEmpty()) {
-            this.productos.add(producto);
-            // Mantenemos la lista ordenada por nombre para la búsqueda binaria.
-            Collections.sort(this.productos);
+        // .putIfAbsent() es la forma eficiente y atómica de insertar si no existe.
+        // Si .putIfAbsent() devuelve null, significa que se agregó con éxito.
+        if (this.productos.putIfAbsent(producto.getNombre(), producto) == null) {
             System.out.println("Producto '" + producto.getNombre() + "' agregado al inventario.");
         } else {
             System.out.println("Error: El producto '" + producto.getNombre() + "' ya existe.");
         }
     }
 
-    // --- MÉTODOS DE BÚSQUEDA Y MANIPULACIÓN CON STREAMS (MODIFICADO) ---
-
-    // 1. Búsqueda con Búsqueda Binaria (Sustituye a la búsqueda lineal con Stream)
+    // BÚSQUEDA (Op #6) 
+    // Ahora es mucho más simple y eficiente gracias al Map.
     public Optional<Producto> buscarProducto(String nombre) {
-        // Creamos un producto temporal solo con el nombre para usar en la búsqueda.
-        int index = Collections.binarySearch(productos, new Producto(nombre, 0));
-
-        if (index < 0) {
-            return Optional.empty(); // No se encontró el producto.
-        } else {
-            return Optional.of(productos.get(index));
-        }
+        // .get() en un Map es O(log N) para TreeMap.
+        // Optional.ofNullable maneja el caso de que .get() devuelva null.
+        return Optional.ofNullable(this.productos.get(nombre));
     }
 
 
-    // --- MÉTODOS DE ORDENAMIENTO ---
+    // --- MÉTODOS DE ORDENAMIENTO (Op #3) ---
+    // Los métodos ordenarPorNombreBurbuja() y ordenarPorNombreNativo()
+    // se han ELIMINADO. Ya no son necesarios.
+    // El TreeMap mantiene la colección ordenada automáticamente.
 
-    // 2. Ordenamiento de Burbuja (Manual)
-    public void ordenarPorNombreBurbuja() {
-        int n = productos.size();
-        for (int i = 0; i < n - 1; i++) {
-            for (int j = 0; j < n - i - 1; j++) {
-                if (productos.get(j).getNombre().compareTo(productos.get(j + 1).getNombre()) > 0) {
-                    // Intercambiar productos
-                    Producto temp = productos.get(j);
-                    productos.set(j, productos.get(j + 1));
-                    productos.set(j + 1, temp);
-                }
-            }
-        }
-        System.out.println("\nInventario ordenado manualmente (Burbuja).");
-    }
+    // --- MOVIMIENTOS (Usando la nueva búsqueda) ---
 
-    // 3. Ordenamiento con Herramienta Nativa de Java
-    public void ordenarPorNombreNativo() {
-        Collections.sort(productos); // Llama al método compareTo de la clase Producto
-        System.out.println("\nInventario ordenado con herramienta nativa (Collections.sort).");
-    }
-
-
-    // --- MÉTODOS PARA REGISTRAR MOVIMIENTOS ---
     public void registrarEntrada(String nombreProducto, int cantidad) {
         Optional<Producto> productoOpt = buscarProducto(nombreProducto);
         if (productoOpt.isPresent()) {
@@ -89,9 +67,10 @@ public class Inventario {
         }
     }
 
-    // --- MÉTODOS DE REPORTE ---
+    // --- REPORTES (Refactorizados con Map) ---
+
     public void generarReporteExistencias() {
-        System.out.println("\n--- REPORTE DE EXISTENCIAS ---");
+        System.out.println("\n--- REPORTE DE EXISTENCIAS (Ordenado por TreeMap) ---");
         if (productos.isEmpty()) {
             System.out.println("El inventario está vacío.");
             return;
@@ -99,7 +78,9 @@ public class Inventario {
         System.out.println("------------------------------------");
         System.out.printf("%-20s | %s\n", "Producto", "Stock Actual");
         System.out.println("------------------------------------");
-        for (Producto p : productos) {
+        // Simplemente iteramos sobre los valores del Map.
+        // Vendrán ordenados por la clave (nombre) gracias a TreeMap.
+        for (Producto p : this.productos.values()) {
             System.out.println(p); // Llama a toString()
         }
         System.out.println("------------------------------------\n");
@@ -111,7 +92,8 @@ public class Inventario {
             System.out.println("El inventario está vacío.");
             return;
         }
-        for (Producto p : productos) {
+        // Igualmente, .values() nos da los productos en orden.
+        for (Producto p : this.productos.values()) {
             System.out.println("\n--- Historial de: " + p.getNombre() + " ---");
             if (p.getHistorialMovimientos().isEmpty()) {
                 System.out.println("Sin movimientos registrados.");
@@ -122,5 +104,72 @@ public class Inventario {
             }
         }
         System.out.println("\n--- FIN DEL REPORTE ---\n");
+    }
+
+    // --- NUEVOS MÉTODOS - PARTE B: OPERACIONES OBLIGATORIAS ---
+
+    /**
+     * PARTE B - Op #1: TRANSFORMACIÓN (map) 
+     * Transforma la colección de Productos a una lista de sus nombres (List<String>).
+     */
+    public List<String> obtenerNombresDeProductos() {
+        System.out.println("\n--- Op. Transformación (map): Nombres de Productos ---");
+        return this.productos.values().stream() // 1. Obtiene la colección de Productos
+                .map(Producto::getNombre)         // 2. Transforma cada Producto a su String (nombre)
+                .collect(Collectors.toList());    // 3. Recolecta el resultado en una nueva Lista
+    }
+
+    /**
+     * PARTE B - Op #2: FILTRADO (filter) 
+     * Devuelve una subcolección de productos cuyo stock es menor a un límite.
+     */
+    public List<Producto> obtenerProductosConStockBajo(int limiteStock) {
+        System.out.println("\n--- Op. Filtrado (filter): Productos con stock < " + limiteStock + " ---");
+        return this.productos.values().stream() // 1. Obtiene la colección
+                .filter(p -> p.getStockActual() < limiteStock) // 2. Filtra (se queda solo con los que cumplen)
+                .collect(Collectors.toList());   // 3. Recolecta en una nueva Lista
+    }
+
+
+    /**
+     * PARTE B - Op #4: CONJUNTOS (Set operations) 
+     * Demuestra una operación de Intersección.
+     * Devuelve un Set de nombres de productos que existen en ESTE inventario
+     * Y TAMBIÉN en otro inventario.
+     */
+    public Set<String> obtenerProductosEnComun(Inventario otroInventario) {
+        System.out.println("\n--- Op. Conjuntos (Set): Intersección de Inventarios ---");
+        // 1. Obtenemos el Set de claves (nombres) de este inventario. O(1)
+        Set<String> nombresEsteInventario = new HashSet<>(this.productos.keySet());
+
+        // 2. Obtenemos el Set de claves (nombres) del otro inventario. O(N)
+        Set<String> nombresOtroInventario = otroInventario.productos.keySet();
+
+        // 3. .retainAll() calcula la INTERSECCIÓN. Modifica el set original.
+        // Solo deja los elementos que también están en 'nombresOtroInventario'.
+        nombresEsteInventario.retainAll(nombresOtroInventario);
+
+        return nombresEsteInventario;
+    }
+
+    /**
+     * PARTE B - Op #5: MAPAS (conteo y agrupación) 
+     * Agrupa los productos por un criterio (ej. "Stock Bajo", "Stock Medio", "Stock Alto").
+     * Devuelve un Map donde la clave es el grupo (String) y el valor es la lista
+     * de productos en ese grupo.
+     */
+    public Map<String, List<Producto>> agruparProductosPorStock() {
+        System.out.println("\n--- Op. Mapas (groupingBy): Agrupación por Rango de Stock ---");
+        return this.productos.values().stream()
+                .collect(Collectors.groupingBy(p -> {
+                    // Lógica de agrupación
+                    if (p.getStockActual() < 20) {
+                        return "Stock Bajo (< 20)";
+                    } else if (p.getStockActual() < 50) {
+                        return "Stock Medio (20-49)";
+                    } else {
+                        return "Stock Alto (>= 50)";
+                    }
+                }));
     }
 }

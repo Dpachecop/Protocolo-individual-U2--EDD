@@ -1,11 +1,10 @@
-
-
 import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
 import java.util.List;
 
-public class Producto implements Comparable<Producto> {
+// Se elimina "implements Comparable<Producto>"
+public class Producto {
     private String nombre;
     private int stockActual;
     private List<String> historialMovimientos;
@@ -14,7 +13,6 @@ public class Producto implements Comparable<Producto> {
         this.nombre = nombre;
         this.stockActual = stockInicial;
         this.historialMovimientos = new ArrayList<>();
-        // Solo registrar movimiento si es una creación real
         if (stockInicial > 0){
            registrarMovimiento("Creación de producto con stock inicial", stockInicial);
         }
@@ -57,11 +55,14 @@ public class Producto implements Comparable<Producto> {
         return historialMovimientos;
     }
 
-    // Método compareTo para permitir el ordenamiento nativo por nombre
+    // --- ELIMINADO ---
+    // El método compareTo ya no es necesario, el TreeMap ordena por la clave (String).
+    /*
     @Override
     public int compareTo(Producto otro) {
         return this.nombre.compareTo(otro.getNombre());
     }
+    */
 
     @Override
     public String toString() {
