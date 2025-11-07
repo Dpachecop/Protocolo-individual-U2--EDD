@@ -172,4 +172,51 @@ public class Inventario {
                     }
                 }));
     }
+
+    // --- NUEVOS MÉTODOS - PARTE F: INTEGRACIÓN MÍNIMA ---
+
+    /**
+     * PARTE F - Op #3: Top-N con Map + sort
+     * Genera un reporte de los N productos con mayor stock, ordenados de mayor a menor.
+     */
+    public void generarReporteTopNStock(int n) {
+        System.out.println("\n--- PARTE F: Reporte Top " + n + " Productos con Mayor Stock ---");
+        
+        // El Map (productos.values()) no está ordenado por stock.
+        // Usamos Streams para ordenarlo.
+        List<Producto> topN = this.productos.values().stream()
+                // Ordenamos usando un Comparator.
+                // Comparator.comparingInt() es la forma moderna.
+                // .reversed() invierte el orden (de mayor a menor).
+                .sorted(Comparator.comparingInt(Producto::getStockActual).reversed())
+                // .limit(n) corta el stream después de N elementos.
+                .limit(n)
+                // Recolectamos el resultado.
+                .collect(Collectors.toList());
+
+        int ranking = 1;
+        for (Producto p : topN) {
+            System.out.printf("  #%d: %-20s (Stock: %d)\n", ranking++, p.getNombre(), p.getStockActual());
+        }
+    }
+
+    /**
+     * PARTE F - Op #4: Pipeline declarativo (map -> filter -> sort)
+     * Genera una lista de nombres de productos (map) que tienen
+     * stock "medio" (filter), ordenados alfabéticamente (sort).
+     */
+    public List<String> obtenerReportePipelineCompleto() {
+        System.out.println("\n--- PARTE F: Pipeline Declarativo (map -> filter -> sort) ---");
+        System.out.println("Buscando productos con stock 'Medio' (20-49), devolviendo sus nombres ordenados:");
+
+        return this.productos.values().stream()
+                // 1. FILTRADO (filter)
+                .filter(p -> p.getStockActual() >= 20 && p.getStockActual() < 50)
+                // 2. TRANSFORMACIÓN (map)
+                .map(Producto::getNombre)
+                // 3. ORDENACIÓN (sort)
+                .sorted() // Usa el orden natural de String (alfabético)
+                // 4. RECOLECCIÓN (collect)
+                .collect(Collectors.toList());
+    }
 }

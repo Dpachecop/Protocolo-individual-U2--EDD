@@ -8,31 +8,35 @@ public class Main {
         Inventario miInventario = new Inventario();
 
         System.out.println("--- Cargando productos iniciales ---");
-        // El orden de inserción no importa, TreeMap los ordenará
-        miInventario.agregarProducto(new Producto("Teclado Mecánico", 25));
-        miInventario.agregarProducto(new Producto("Laptop Gamer", 10));
-        miInventario.agregarProducto(new Producto("Mouse Inalámbrico", 50));
-        miInventario.agregarProducto(new Producto("Monitor Curvo", 15));
-        miInventario.agregarProducto(new Producto("Silla Gamer", 30)); // Nuevo producto
+        miInventario.agregarProducto(new Producto("Teclado Mecánico", 25)); // Stock Medio
+        miInventario.agregarProducto(new Producto("Laptop Gamer", 10));     // Stock Bajo
+        miInventario.agregarProducto(new Producto("Mouse Inalámbrico", 50)); // Stock Alto
+        miInventario.agregarProducto(new Producto("Monitor Curvo", 15));     // Stock Bajo
+        miInventario.agregarProducto(new Producto("Silla Gamer", 30));     // Stock Medio
         System.out.println();
 
-        // Demostración de Ordenamiento (Op #3) y Búsqueda (Op #6)
-        // Ya no se llaman a .ordenar...(), el reporte sale ordenado.
         System.out.println("--- Estado Inicial del Inventario (Ordenado por TreeMap) ---");
         miInventario.generarReporteExistencias();
 
         System.out.println("\n--- Realizando operaciones de inventario ---");
-        miInventario.registrarEntrada("Laptop Gamer", 5); // Stock será 15
-        miInventario.registrarSalida("Mouse Inalámbrico", 10); // Stock será 40
-        miInventario.registrarSalida("Teclado Mecánico", 30); // Error de stock
-        miInventario.registrarSalida("Webcam HD", 5); // Error no encontrado
+        miInventario.registrarEntrada("Laptop Gamer", 5); // Stock será 15 (Bajo)
+        miInventario.registrarSalida("Mouse Inalámbrico", 10); // Stock será 40 (Medio)
+        miInventario.registrarSalida("Teclado Mecánico", 30); // Error
+        miInventario.registrarSalida("Webcam HD", 5); // Error
         System.out.println();
 
         System.out.println("\n--- Estado Final del Inventario ---");
+        // Stocks finales:
+        // Laptop Gamer: 15
+        // Monitor Curvo: 15
+        // Teclado Mecánico: 25
+        // Silla Gamer: 30
+        // Mouse Inalámbrico: 40
         miInventario.generarReporteExistencias();
 
 
         // --- PRUEBAS DE OPERACIONES DE LA PARTE B ---
+        System.out.println("\n--- INICIO PRUEBAS PARTE B ---");
 
         // 1. Transformación (map)
         List<String> nombres = miInventario.obtenerNombresDeProductos();
@@ -40,25 +44,37 @@ public class Main {
 
         // 2. Filtrado (filter)
         List<Producto> stockBajo = miInventario.obtenerProductosConStockBajo(20);
-        stockBajo.forEach(p -> System.out.println("  - " + p)); // Imprime usando toString()
+        stockBajo.forEach(p -> System.out.println("  - " + p));
 
         // 4. Conjuntos (Set operations)
-        // Creamos un segundo inventario para la comparación
         Inventario inventarioSecundario = new Inventario();
-        inventarioSecundario.agregarProducto(new Producto("Laptop Gamer", 100)); // En común
-        inventarioSecundario.agregarProducto(new Producto("Silla Gamer", 50));  // En común
-        inventarioSecundario.agregarProducto(new Producto("Impresora 3D", 5)); // No en común
-
+        inventarioSecundario.agregarProducto(new Producto("Laptop Gamer", 100));
+        inventarioSecundario.agregarProducto(new Producto("Silla Gamer", 50));
+        inventarioSecundario.agregarProducto(new Producto("Impresora 3D", 5));
         Set<String> comunes = miInventario.obtenerProductosEnComun(inventarioSecundario);
         System.out.println("Productos en común: " + comunes);
 
         // 5. Mapas (groupingBy)
         Map<String, List<Producto>> grupos = miInventario.agruparProductosPorStock();
-        // Iteramos el Map para mostrar los grupos
         grupos.forEach((rango, lista) -> {
             System.out.println("  Grupo: " + rango);
             lista.forEach(p -> System.out.println("    -> " + p.getNombre()));
         });
+        System.out.println("--- FIN PRUEBAS PARTE B ---");
+
+
+        // --- PRUEBAS DE INTEGRACIÓN PARTE F ---
+        System.out.println("\n--- INICIO PRUEBAS PARTE F ---");
+
+        // 3. Top-N con Map + sort
+        // Pedimos el Top 3 de productos con más stock
+        miInventario.generarReporteTopNStock(3);
+
+        // 4. Pipeline declarativo
+        List<String> reportePipeline = miInventario.obtenerReportePipelineCompleto();
+        System.out.println("  Resultado: " + reportePipeline);
+
+        System.out.println("--- FIN PRUEBAS PARTE F ---");
 
 
         // Reporte final de movimientos

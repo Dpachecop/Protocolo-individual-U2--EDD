@@ -1,6 +1,7 @@
 import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
+import java.util.Collections; // Importado para la Parte D
 import java.util.List;
 
 // Se elimina "implements Comparable<Producto>"
@@ -51,18 +52,15 @@ public class Producto {
         return stockActual;
     }
 
+    /**
+     * CORRECCIÓN PARTE D:
+     * Se devuelve una vista no modificable de la lista para
+     * cumplir con la Inmutabilidad y evitar fugas
+     * [cite_start]de referencias mutables[cite: 68, 72].
+     */
     public List<String> getHistorialMovimientos() {
-        return historialMovimientos;
+        return Collections.unmodifiableList(this.historialMovimientos);
     }
-
-    // --- ELIMINADO ---
-    // El método compareTo ya no es necesario, el TreeMap ordena por la clave (String).
-    /*
-    @Override
-    public int compareTo(Producto otro) {
-        return this.nombre.compareTo(otro.getNombre());
-    }
-    */
 
     @Override
     public String toString() {
